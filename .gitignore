@@ -1,0 +1,15 @@
+# Build artifacts
+build/
+*.bin
+*.elf
+*.map
+*.o
+*.d
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local bench scripts (serial capture / BLE probe helpers — machine-specific)
+*.py.orig
