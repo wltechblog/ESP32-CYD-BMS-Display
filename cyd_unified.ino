@@ -477,9 +477,9 @@ static void bleTask(void *pv) {
       // ---- GQ1: primer + patience (verbatim from proven firmware) ----
       delay(800);
       gqSendRead(0x04);
-      vTaskDelay(pdMS_TO_TICKS(3000));
+      fedDelay(3000);                        // v13: feed TWDT (was bare vTaskDelay)
       gqSendRead(0x10);
-      vTaskDelay(pdMS_TO_TICKS(3000));
+      fedDelay(3000);
       if (D.lastGoodMs == 0) {
         Serial.println("[BLE] cold shoulder after primer — drop link, long pause");
         teardownBLE(cl); fedDelay(30000); continue;
@@ -487,14 +487,15 @@ static void bleTask(void *pv) {
       uint32_t lastPoll = 0, lastSeenGood = D.lastGoodMs;
       uint8_t badCycles = 0;
       while (bleReady) {
-        uint32_t now = millis();
-        if (now - lastPoll >= POLL_MS) {
+        esp_task_wdt_reset();                // v13: GQ1 loop predates the TWDT — ported verbatim
+        uint32_t now = millis();             // from pre-watchdog firmware and starved it
+        if (now - lastPoll >= POLL_MS) {     // (JK branch got its feed; this one didn't)
           lastPoll = now;
           gqRxLen = 0;
           gqSendRead(0x04);
-          vTaskDelay(pdMS_TO_TICKS(3000));
+          fedDelay(3000);                    // v13: feed TWDT
           gqSendRead(0x03);
-          vTaskDelay(pdMS_TO_TICKS(3000));
+          fedDelay(3000);
           if (D.lastGoodMs != lastSeenGood) { lastSeenGood = D.lastGoodMs; badCycles = 0; }
           else if (++badCycles >= 3) { Serial.println("[BLE] dead cycles — reconnecting"); bleReady = false; }
         }
@@ -724,7 +725,7 @@ void setup() {
   esp_task_wdt_reconfigure(&wcfg);
   esp_task_wdt_add(NULL);                 // loop/UI task
   xTaskCreatePinnedToCore(bleTask, "ble", 16384, nullptr, 1, nullptr, 0);
-  Serial.println("[SYS] unified firmware v12: GQ1+JK autodetect, TWDT, circuit breaker, stream reassembly");
+  Serial.println("[SYS] unified firmware v13: GQ1+JK autodetect, TWDT, circuit breaker, stream reassembly");
 }
 
 void loop() {
