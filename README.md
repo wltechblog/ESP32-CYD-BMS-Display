@@ -121,7 +121,7 @@ Everything below was verified against real hardware with packet captures, not re
 ## Limitations / known good
 
 * Read-only **by design** — the dashboard never writes a setting to the BMS. Config, password and calibration stay on the BMS and in your app.
-* Developed and live-tested against: `JK_BD6A20S10P` (fw 17.05, hw 17A, 16S LiFePO4 280Ah) and a JBD-protocol "GQ1" 4S unit. Other JK variants (LTO 22S/32S cell counts) will need the `nCells` constant adjusted.
+* Developed and live-tested against: `JK_BD6A20S10P` (fw 17.05, hw 17A, 16S LiFePO4 280Ah) and a JBD-protocol "GQ1" **16S** unit.
 * The 3248S035's touch controller is on the shared SPI bus; heavy display redraws can momentarily slow touch response. This is cosmetic.
 
 ## Credits & provenance
