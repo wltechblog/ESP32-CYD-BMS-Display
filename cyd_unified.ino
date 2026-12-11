@@ -351,6 +351,7 @@ static bool touchOK = false;
 struct ScanEntry { char name[32]; char mac[18]; int rssi; bool bmsish; };
 static ScanEntry scanList[8];
 static volatile int scanState = 0;
+static volatile bool scanDrawnUI = false;   // v12: shared — bleTask clears before entering results state
 static volatile int scanCount = 0;
 static volatile int scanPick  = -1;
 static uint32_t     bleEmptyScans = 0;   // v6: empty-scan escalation ladder counter
@@ -392,6 +393,7 @@ static void bleTask(void *pv) {
         }
       scanCount = out; scanPick = -1;
       Serial.printf("[SCAN] %d devices found\n", out);
+      scanDrawnUI = false;   // v12: clear BEFORE state flip — forces the results-list draw
       scanState = 3;
       uint32_t t0 = millis();
       while (scanState == 3 && millis() - t0 < 60000) vTaskDelay(pdMS_TO_TICKS(100));
@@ -722,14 +724,14 @@ void setup() {
   esp_task_wdt_reconfigure(&wcfg);
   esp_task_wdt_add(NULL);                 // loop/UI task
   xTaskCreatePinnedToCore(bleTask, "ble", 16384, nullptr, 1, nullptr, 0);
-  Serial.println("[SYS] unified firmware v11: GQ1+JK autodetect, TWDT, circuit breaker, stream reassembly");
+  Serial.println("[SYS] unified firmware v12: GQ1+JK autodetect, TWDT, circuit breaker, stream reassembly");
 }
 
 void loop() {
   static uint32_t last = 0;
   static bool logged = false;
   static uint32_t draws = 0;
-  static bool scanDrawnUI = false, wasScanUI = false;
+  static bool wasScanUI = false;   // scanDrawnUI is file-scope v12 (shared with bleTask)
   static char cbuf[8]; static int clen = 0;
   while (Serial.available()) {
     char c = Serial.read();
