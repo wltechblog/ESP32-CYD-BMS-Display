@@ -1,6 +1,6 @@
 # ESP32-CYD BMS Display
 
-A cheap-and-comfy **read-only BMS dashboard** that runs on a ~$10 Sunton "Cheap Yellow Display" (ESP32 + 480×320 touch LCD) and speaks to your battery's Bluetooth link **directly** — no phone app, no Pi, no cloud. One firmware supports **two protocol families with autodetection**, so the same image works on different BMS units at different sites:
+A cheap-and-comfy **read-only BMS dashboard** that runs on a ~$21 Sunton "Cheap Yellow Display" (ESP32 + 480×320 touch LCD — [Amazon](https://s.wltechblog.com/Rvs5h)) and speaks to your battery's Bluetooth link **directly** — no phone app, no Pi, no cloud. One firmware supports **two protocol families with autodetection**, so the same image works on different BMS units at different sites:
 
 * **JK-BMS** (JK Inverter BMS / JK02Y-class: `JK_BD6A20S10P` and friends) — BLE service `FFE0`
 * **JBD clones / "GQ1"** (the ubiquitous `DD A5` protocol family, service `FF00`)
@@ -27,7 +27,7 @@ A cheap-and-comfy **read-only BMS dashboard** that runs on a ~$10 Sunton "Cheap 
 
 ## Hardware
 
-* **Display:** Sunton ESP32-3248S035 ("Cheap Yellow Display", CYD) — ESP32-WROOM + ILI9488 320×480 SPI + XPT2046 resistive touch
+* **Display:** Sunton ESP32-3248S035 ("Cheap Yellow Display", CYD, ~$21 — [Amazon](https://s.wltechblog.com/Rvs5h)) — ESP32-WROOM + ILI9488 320×480 SPI + XPT2046 resistive touch
 * Should work on sibling CYD variants with a `User_Setup.h` tweak (see [TFT_eSPI config](#tft_espi-config))
 * Any BMS reachable by BLE: **JK-BMS** (built-in radio or the common ESP32 BLE-UART bridge modules — the dashboard talks to both) and **JBD-protocol clones** ("GQ1" units)
 
